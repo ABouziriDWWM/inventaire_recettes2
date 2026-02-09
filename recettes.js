@@ -20,10 +20,10 @@ const sampleRecipes = [
     name: "Pâtes Carbonara",
     type: "diner",
     instructions:
-      "1. Cuire les pâtes al dente\n2. Faire revenir les lardons\n3. Mélanger les œufs et le parmesan\n4. Tout mélanger hors du feu",
+      "1. Cuire les pâtes al dente\n2. Faire revenir 3. Mélanger les œufs et le parmesan\n4. Tout mélanger hors du feu",
     ingredients: [
       { name: "Pâtes", quantity: 250, unit: "g" },
-      { name: "Lardons", quantity: 150, unit: "g" },
+      { name: "veau", quantity: 150, unit: "g" },
       { name: "Œufs", quantity: 2, unit: "pièces" },
       { name: "Parmesan", quantity: 50, unit: "g" },
     ],
@@ -129,6 +129,7 @@ function initializeRecipesApp() {
   renderRecipes();
   renderWeekPlan();
   generateShoppingSuggestions();
+  addToggleButtons();
 
   document
     .getElementById("add-recipe-form")
@@ -284,8 +285,8 @@ function renderRecipes() {
                 `;
 
     container.appendChild(card);
-    addToggleButtons();
   });
+  addToggleButtons();
 }
 
 // Ajout d'une recette
@@ -1140,18 +1141,14 @@ function isMobile() {
 let resizeTimeout;
 // Function to add toggle buttons to the page
 function addToggleButtons() {
-  // Clean up existing buttons and events first
-  document.querySelectorAll(".mobile-toggle-btn").forEach((btn) => {
-    btn.removeEventListener("click", handleToggleClick);
-    btn.remove();
-  });
-
   // Check if the device is mobile
   if (isMobile()) {
     // For each day-card
     document.querySelectorAll(".day-card").forEach((card) => {
-      // Set up the toggle button for the day-card
-      setupToggleButton(card, getDayName(card));
+      // Add button only if not present
+      if (!card.querySelector(".mobile-toggle-btn")) {
+        setupToggleButton(card, getDayName(card));
+      }
     });
 
     // For each recipe-card
@@ -1159,7 +1156,7 @@ function addToggleButtons() {
       // Get the body of the recipe-card
       const body = card.querySelector(".recipe-body");
       // If the body exists, set up the toggle button for the recipe-card
-      if (body) {
+      if (body && !card.querySelector(".mobile-toggle-btn")) {
         setupRecipeToggleButton(card, body);
       }
     });
@@ -1259,8 +1256,7 @@ function setupToggleButton(card, name) {
   }
 
   // Initialize as visible
-  // updateButtonState(true);
-  updateButtonState(false);
+  updateButtonState(true);
 
   btn.addEventListener("click", () => {
     const isCurrentlyVisible = btn.classList.contains("active");
@@ -1291,15 +1287,8 @@ window.addEventListener("resize", () => {
   }, 250);
 });
 
-// Initialize buttons after DOM is ready
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", addToggleButtons);
-} else {
-  addToggleButtons();
-}
-
 // Ajoute les boutons au chargement et au resize
-window.addEventListener("DOMContentLoaded", addToggleButtons);
+document.addEventListener("DOMContentLoaded", addToggleButtons);
 window.addEventListener("resize", () => {
   // Nettoie les boutons si desktop
   if (!isMobile()) {
